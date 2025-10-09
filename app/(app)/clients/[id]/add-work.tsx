@@ -207,6 +207,8 @@ export default function AddWork({
       setUseNewLabel(false);
       setChosenLabel("");
 
+      fetchLabelOptions(true);
+
       setDate((initial.date ?? "").slice(0, 10) || todayISO());
       setProject(initial.project_name ?? "");
       setSingleBasis((initial.charged_by_snapshot as Basis) ?? defaultBasis);
@@ -807,9 +809,48 @@ function WorkForm(props: {
       ) : (
         /* ----------------------- edit: single entry UI ---------------------- */
         <div className="space-y-4 rounded-2xl border border-neutral-200 p-4 dark:border-neutral-700">
-          <div>
-            <label className="mb-1 block text-xs text-neutral-600 dark:text-neutral-400">Variant label (optional)</label>
-            <input value={singleVariantLabel} onChange={(e) => setSingleVariantLabel(e.target.value)} className={input} placeholder="e.g., Variant A" />
+          {/* Variant picker (dropdown + refresh + inline editor) */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <div className="mb-1 flex items-center justify-between">
+                <label className="block text-xs text-neutral-600 dark:text-neutral-400">Variant</label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    className="rounded-xl border border-neutral-300 px-2 py-1 text-xs hover:bg-white/60 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                    onClick={refreshLabelOptions}
+                    title="Refresh list"
+                  >
+                    Refresh list
+                  </button>
+                  <EditVariantsDialog clientId={clientId} />
+                </div>
+              </div>
+
+              <select
+                value={singleVariantLabel || ""}
+                onChange={(e) => setSingleVariantLabel(e.target.value)}
+                className={select}
+              >
+                <option value="">— No label —</option>
+                {existingLabels.map((l) => (
+                  <option key={l} value={l}>{l}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Optional: allow typing a brand-new label */}
+            <div>
+              <label className="mb-1 block text-xs text-neutral-600 dark:text-neutral-400">
+                Or type a new label
+              </label>
+              <input
+                value={singleVariantLabel || ""}
+                onChange={(e) => setSingleVariantLabel(e.target.value)}
+                placeholder="e.g., Variant A"
+                className={input}
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -828,12 +869,30 @@ function WorkForm(props: {
                 {singleBasis === "project" ? "Units" : "Duration"}
               </label>
               {singleBasis === "project" ? (
-                <input type="number" min={1} value={singleUnits} onChange={(e) => setSingleUnits(Math.max(1, Number(e.target.value || 1)))} className={input} />
+                <input
+                  type="number"
+                  min={1}
+                  value={singleUnits}
+                  onChange={(e) => setSingleUnits(Math.max(1, Number(e.target.value || 1)))}
+                  className={input}
+                />
               ) : (
                 <div className="flex items-center gap-2">
-                  <input inputMode="numeric" value={singleMin} onChange={(e) => onNumOnly(e.target.value) && setSingleMin(e.target.value)} placeholder="min" className={input} />
+                  <input
+                    inputMode="numeric"
+                    value={singleMin}
+                    onChange={(e) => onNumOnly(e.target.value) && setSingleMin(e.target.value)}
+                    placeholder="min"
+                    className={input}
+                  />
                   <span className="text-xs text-neutral-500 dark:text-neutral-400">min</span>
-                  <input inputMode="numeric" value={singleSec} onChange={(e) => onNumOnly(e.target.value) && setSingleSec(e.target.value)} placeholder="sec" className={input} />
+                  <input
+                    inputMode="numeric"
+                    value={singleSec}
+                    onChange={(e) => onNumOnly(e.target.value) && setSingleSec(e.target.value)}
+                    placeholder="sec"
+                    className={input}
+                  />
                   <span className="text-xs text-neutral-500 dark:text-neutral-400">sec</span>
                 </div>
               )}
@@ -861,21 +920,40 @@ function WorkForm(props: {
           {singlePricing === "manual_rate" && (
             <div>
               <label className="mb-1 block text-xs text-neutral-600 dark:text-neutral-400">Custom rate</label>
-              <input type="number" min={0} value={singleRate} onChange={(e) => setSingleRate(e.target.value === "" ? "" : Number(e.target.value))} className={input} placeholder="e.g., 400" />
+              <input
+                type="number"
+                min={0}
+                value={singleRate}
+                onChange={(e) => setSingleRate(e.target.value === "" ? "" : Number(e.target.value))}
+                className={input}
+                placeholder="e.g., 400"
+              />
             </div>
           )}
 
           {singlePricing === "manual_total" && (
             <div>
               <label className="mb-1 block text-xs text-neutral-600 dark:text-neutral-400">Manual total</label>
-              <input type="number" min={0} value={singleTotal} onChange={(e) => setSingleTotal(e.target.value === "" ? "" : Number(e.target.value))} className={input} placeholder="e.g., 3000" />
+              <input
+                type="number"
+                min={0}
+                value={singleTotal}
+                onChange={(e) => setSingleTotal(e.target.value === "" ? "" : Number(e.target.value))}
+                className={input}
+                placeholder="e.g., 3000"
+              />
             </div>
           )}
 
           {singlePricing !== "auto" && (
             <div>
               <label className="mb-1 block text-xs text-neutral-600 dark:text-neutral-400">Override reason (optional)</label>
-              <input value={singleReason} onChange={(e) => setSingleReason(e.target.value)} className={input} placeholder="Why was this price overridden?" />
+              <input
+                value={singleReason}
+                onChange={(e) => setSingleReason(e.target.value)}
+                className={input}
+                placeholder="Why was this price overridden?"
+              />
             </div>
           )}
 
@@ -883,6 +961,7 @@ function WorkForm(props: {
             Preview total: <span className="tabular-nums">৳{toBDT(singlePreview)}</span>
           </div>
         </div>
+
       )}
 
       <div>
