@@ -36,19 +36,25 @@ export default function LoginPage() {
     else router.replace("/clients");
   }
 
+  const input =
+    "w-full rounded-xl border border-neutral-300 bg-white p-2 text-sm text-neutral-900 " +
+    "placeholder-neutral-400 outline-none focus:ring dark:border-neutral-700 " +
+    "dark:bg-neutral-900 dark:text-neutral-100 dark:placeholder-neutral-500";
+
   return (
-    <main className="grid min-h-dvh place-items-center bg-neutral-50">
+    <main className="grid min-h-dvh place-items-center bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-sm space-y-3 rounded-2xl bg-white p-6 shadow"
+        className="w-full max-w-sm space-y-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow dark:border-neutral-800 dark:bg-neutral-900"
       >
         <h1 className="text-xl font-semibold">Sign in</h1>
 
         <label className="block text-sm">
-          <span className="mb-1 block">Email</span>
+          <span className="mb-1 block text-neutral-700 dark:text-neutral-300">Email</span>
           <input
-            className="w-full rounded-xl border bg-white p-2 outline-none focus:ring"
+            className={input}
             type="email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -56,28 +62,38 @@ export default function LoginPage() {
         </label>
 
         <label className="block text-sm">
-          <span className="mb-1 block">Password</span>
+          <span className="mb-1 block text-neutral-700 dark:text-neutral-300">Password</span>
           <input
-            className="w-full rounded-xl border bg-white p-2 outline-none focus:ring"
+            className={input}
             type="password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
         </label>
 
-        {err && <p className="text-sm text-red-600">{err}</p>}
+        {err && (
+          <p className="text-sm text-rose-600 dark:text-rose-400" role="alert">
+            {err}
+          </p>
+        )}
 
         <button
           disabled={loading}
-          className="w-full rounded-xl bg-black px-3 py-2 text-white disabled:opacity-50"
+          className="w-full rounded-xl bg-black px-3 py-2 text-white outline-none ring-0 transition disabled:opacity-50 dark:bg-white dark:text-black"
           type="submit"
         >
           {loading ? "Signing in..." : "Sign in"}
         </button>
 
         {/* tiny link back to landing */}
-        <Link href="/" className="hover:underline">← Back to landing</Link>
+        <Link
+          href="/"
+          className="inline-block text-sm text-neutral-700 underline-offset-4 hover:underline dark:text-neutral-300"
+        >
+          ← Back to landing
+        </Link>
       </form>
     </main>
   );
